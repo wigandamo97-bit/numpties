@@ -1,0 +1,22 @@
+HOW TO ADD YOUR OWN CHARACTER
+A mod is a folder with one file in it called mod.json. No coding: it's a list of shapes.
+Copy the christmas folder, change the words and numbers, and you've made a mod.
+
+  name, by        what the pack is called and who made it
+  characters      a list, one entry for each new character
+
+Each character has:
+  id              one short word, only letters and numbers, different from everyone else's
+  name            what people see
+  many            what to call a crowd of them, if it isn't just the name with an s on the end
+  size            how long, how tall, how wide, in metres (0.6 to 2.4)
+  power           how much oomph rockets and wheels have on it. 1 is normal, 0.8 is heavy, 1.2 is light
+  colours         each one in the crowd gets one of these
+  eyes            at: how far forward and how high. gap: how far apart. size: how big
+  shapes          what it's made of
+
+Shapes:  box [long, tall, wide], ball [radius], tube [top radius, bottom radius, height], cone [radius, height], ring [radius, thickness]
+  at              where it goes: forward, up, right. 0, 0, 0 is the middle
+  turn            tilt it, in degrees
+  stretch         squash or stretch it
+  colour          a colour, or "own" to use the one in the crowd's own colour
