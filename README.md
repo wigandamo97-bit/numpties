@@ -6,7 +6,11 @@ A browser game where you coach a crowd of 60 learning creatures in plain English
 
 Made by **BlazinChronic**, built with Claude.
 
-The idea came from Code Bullet's video [AI Learns to Fly a Car](https://www.youtube.com/watch?v=jnKVe2eIlGo): give an AI a goal, a list of things to do and a list of things not to do, and watch what it comes up with.
+## Credit for the idea
+
+The idea comes from **Code Bullet** and his YouTube video [AI Learns to Fly a Car (Deep Reinforcement Learning)](https://www.youtube.com/watch?v=jnKVe2eIlGo). In it he gives an AI a goal, a list of things to do and a list of things not to do, and watches what it comes up with. Numpties is an attempt to turn that into a game anyone can play. Go and watch the video: it is funnier than this game.
+
+None of his code or assets are used here, and he has nothing to do with this project.
 
 ## Status: parked, and open to anyone who wants it
 
@@ -70,6 +74,12 @@ Last robot run on this code: 29 of 33 full games passed with no crashes. Those a
 - **Open up the typing.** Use a language model to turn any sentence into a small reward function, and drop the fixed list.
 - **Lean into watching.** The video is fun because of the failures. A mode built around sharing clips of what they did wrong might suit it better than lessons.
 - **Steam and Workshop.** The plan was an Electron wrapper with Steam Workshop for mods. The mod format in `site/mods` is the starting point.
+
+## Credits
+
+- Idea: Code Bullet, from his video [AI Learns to Fly a Car](https://www.youtube.com/watch?v=jnKVe2eIlGo).
+- Game: BlazinChronic, built with Claude.
+- 3D: three.js. Fonts: Baloo 2 and Patrick Hand.
 
 ## Licence
 
