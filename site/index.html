@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Numpties</title>
+<meta name="claude:search" content="Numpties, a playable physics comedy game. You coach a crowd of sixty daft creatures (sofas, cows, wheelie bins with rockets or springs strapped on) using plain-English do and don't rules on a whiteboard, then watch them practise with real machine learning and find the loopholes. Set in a 3D school gym with walls, gaps, stairs and a build-your-own mode. Also: AI training game, prompt game, AI learns to walk.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+@font-face{font-family:"Baloo 2";font-weight:500;font-display:swap;src:url(fonts/baloo2-500.woff2) format("woff2")}
+@font-face{font-family:"Baloo 2";font-weight:700;font-display:swap;src:url(fonts/baloo2-700.woff2) format("woff2")}
+@font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(fonts/baloo2-800.woff2) format("woff2")}
+@font-face{font-family:"Patrick Hand";font-weight:400;font-display:swap;src:url(fonts/patrickhand.woff2) format("woff2")}
+:root{color-scheme:light;--hall:#0d342b;--deep:#061c18;--wood:#dfa055;--mat:#1f5cbc;--mat2:#164793;--board:#fcfdfb;--ink:#1a2a2c;--soft:#54666a;--do:#0f7a45;--dob:#e3f4e9;--dont:#c22a22;--dontb:#fde9e6;--line:#d7dedd;--glow:#fff3c4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--deep);color:var(--ink);font:500 16px/1.4 "Baloo 2",ui-rounded,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid #f5b81f;outline-offset:2px}
+h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.rs{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-top:12px}.rs div{background:#eef2f0;border-radius:12px;padding:8px 10px}.rs b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}.rs span{font-size:14px;color:var(--soft);line-height:1.15;display:block}.rs .bad{background:var(--dontb)}.rs .bad b{color:var(--dont)}
+.rsay{margin-top:12px;font-size:17px;font-weight:700;line-height:1.3}.rrate{font-size:15px;color:var(--soft);margin-top:4px;min-height:1.4em}#dRobots h3{font-size:17px;margin:16px 0 6px}.rt{overflow-x:auto}.rt table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}.rt th,.rt td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.rt th:first-child{text-align:left;white-space:normal;font-weight:700}.rt thead th{font-size:13px;color:var(--soft);font-weight:700}
+.rf{display:grid;gap:6px;font-size:15px;line-height:1.3;padding:0;list-style:none}.rf li{background:#eef2f0;border-radius:10px;padding:6px 10px;overflow-wrap:anywhere}.rf b{display:block}#rText{width:100%;margin-top:12px;font:13px/1.35 ui-monospace,Consolas,monospace;border:2px solid var(--line);border-radius:10px;padding:8px}#dRobots .bar{position:sticky;bottom:-20px;margin:12px -18px -20px;padding:12px 18px 18px;background:linear-gradient(rgba(252,253,251,0),var(--board) 14px)}#dRobots .bar .big{flex:1 1 130px;font-size:16px}
+</style>
+</head>
+<body>
+<main id="app">
+<style>
+#app{display:grid;grid-template-columns:minmax(0,1fr);min-height:100%}
+#stage{position:sticky;top:0;z-index:5;height:46svh;min-height:300px;background:linear-gradient(#d8cda9 0,#cfc39d 24%,#1d5a49 25%,#0d342b 60%,var(--deep));overflow:hidden;color:#fff;user-select:none;-webkit-user-select:none}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#view:active{cursor:grabbing}
+.top{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none;max-width:calc(100% - 118px)}
+.top>*{pointer-events:auto}
+h1{font-size:clamp(26px,4.4vw,40px);font-weight:800;line-height:1;letter-spacing:-.01em;color:#fffdf4;text-shadow:0 2px 0 #7d4c20,0 4px 10px rgba(6,28,24,.55);pointer-events:none}
+.pill{display:inline-flex;align-items:center;gap:7px;min-height:44px;max-width:100%;padding:4px 14px;border:0;border-radius:12px;background:rgba(6,28,24,.82);color:#fff;font-weight:700;font-size:15px;line-height:1.15;text-align:left}
+.pill:hover{background:rgba(6,28,24,.95)}
+.wild{background:#d9382b}.wild:hover{background:#b92c20}
+.pill svg{flex:none;width:14px;height:14px;opacity:.75}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+#score{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));background:#14181a;border:3px solid #7d4c20;border-radius:10px;padding:3px 12px 5px;text-align:center;line-height:1}
+#score b{display:block;font-size:34px;font-weight:800;color:#ff5a48;font-variant-numeric:tabular-nums;line-height:1.05}
+#score span{font-size:13px;color:#f1ead6}
+#score div{height:5px;margin:4px 0 1px;border-radius:5px;background:#3a4144;overflow:hidden}#score i{display:block;height:100%;width:100%;background:#f1ead6}
+#clock{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);width:min(340px,calc(100% - 32px));text-align:center;font-weight:800;font-size:22px;text-shadow:0 2px 8px #061c18}
+#clock div{height:10px;margin-top:4px;border-radius:9px;background:rgba(6,28,24,.75);overflow:hidden}
+#clock i{display:block;height:100%;width:0;background:#f5b81f;border-radius:9px}
+#line{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);max-width:calc(100% - 24px);width:max-content;background:rgba(6,28,24,.84);border-radius:12px;padding:7px 14px;font-size:16px;line-height:1.25;text-align:center;text-wrap:balance}
+#line:empty{display:none}
+.tools{position:absolute;right:max(12px,env(safe-area-inset-right));top:86px;display:grid;gap:6px}
+.tools button{width:44px;height:44px;border:0;border-radius:12px;background:rgba(6,28,24,.82);color:#fff;display:grid;place-items:center}
+.tools svg{width:21px;height:21px}
+claude-share{--claude-background:rgba(6,28,24,.82);--claude-color:#fff;--claude-radius:12px;--claude-height:44px;justify-self:end}
+@media(min-width:980px){
+#app{height:100%;grid-template-columns:minmax(0,1fr) clamp(440px,38vw,520px)}
+#stage{position:relative;height:auto}
+#line{font-size:19px;bottom:18px;padding:9px 18px}#clock{bottom:78px;font-size:26px}
+.top{left:20px;top:16px;max-width:calc(100% - 176px)}#score{right:20px;top:16px}#score b{font-size:48px}#score span{font-size:15px}.tools{right:20px;top:118px}
+}
+</style>
+<section id="stage" aria-label="The gym">
+  <canvas id="view" aria-label="A crowd of numpties in a school gym, trying to reach the light"></canvas>
+  <div class="top"><h1>Numpties</h1>
+    <div class="pills"><button class="pill" id="bLevel"><span id="tLevel">First lesson</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 4l4 4 4-4"/></svg></button><button class="pill" id="bBuild"><span id="tBuild">Cars with wheels</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 4l4 4 4-4"/></svg></button><button class="pill wild" id="bWild">Go wild</button></div></div>
+  <div id="score" role="status"><b id="sHome">0</b><span id="sOf">of 60 home</span><div aria-hidden="true"><i id="tm"></i></div></div>
+  <div class="tools"><button id="bSound" aria-label="Sound on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/><path class="off" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button><button id="bHelp" aria-label="How to play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8.5 9a3.6 3.6 0 117 1.2c-.6 1.9-3.4 2.1-3.4 4.3"/><path d="M12 18.6v.1"/></svg></button><claude-share></claude-share></div>
+  <div id="clock" hidden><span id="cText">Practising</span><div><i id="cBar"></i></div></div>
+  <p id="line" aria-live="polite">Fetching the crowd…</p>
+</section>
+
+<style>
+#board{position:relative;background:var(--board);border:solid #b9c1c4;border-width:10px 0 0;padding:12px max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));background-image:linear-gradient(115deg,transparent 60%,rgba(26,42,44,.022) 60.3%,transparent 64%),linear-gradient(98deg,transparent 22%,rgba(15,122,69,.028) 22.4%,transparent 25%)}
+.goal{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:3px solid var(--ink);padding-bottom:7px}
+h2{font-size:22px;font-weight:800;line-height:1.1}
+#goal{font:400 25px/1.1 "Patrick Hand","Comic Sans MS",cursive;flex:1 1 170px}
+.goal small{font-size:14px;color:var(--soft)}
+#report{margin-top:12px;padding:10px 14px 12px;background:#fff6d6;border-radius:4px;box-shadow:0 1px 0 #e4d59a,0 5px 12px -6px rgba(90,70,10,.5);transform:rotate(-.35deg)}
+#report b{display:block;font-size:17px;line-height:1.2}
+#report p{font:400 20px/1.22 "Patrick Hand","Comic Sans MS",cursive;margin-top:3px}
+#doit{background:var(--mat)!important;color:#fff;border-color:var(--mat2)!important}
+#report button{margin-top:8px;min-height:40px;padding:2px 14px;border-radius:9px;border:2px solid #b79a35;background:#fffdf2;font-weight:700;font-size:15px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.do h2{color:var(--do)}.dont h2{color:var(--dont)}
+.col h2 small{display:block;font-size:14px;font-weight:500;color:var(--soft);line-height:1.2}
+.col ul{display:grid;gap:8px;margin-top:7px;align-content:start}
+.rule{position:relative;border-radius:10px;padding:7px 9px 8px;animation:stick .22s cubic-bezier(.3,1.5,.5,1)}
+@keyframes stick{from{transform:scale(1.14) rotate(1.5deg);opacity:0}}
+.do .rule{background:var(--dob)}.dont .rule{background:var(--dontb)}
+.rule p{font:400 21px/1.08 "Patrick Hand","Comic Sans MS",cursive;padding-right:26px;overflow-wrap:anywhere}
+.do .rule p{color:#0a5a33}.dont .rule p{color:#98201a}
+.rule small{display:block;font-size:14px;line-height:1.2;margin-top:3px;color:#3d4d50}
+.rule .x{position:absolute;right:0;top:0;width:38px;height:38px;border:0;background:none;font-size:22px;line-height:1;color:#6b7b7e}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.amt,.when{height:38px;border-radius:9px;border:0;background:#fff;font-size:14px;font-weight:700;padding:0 8px}
+.amt{display:inline-flex;align-items:center;gap:1px;flex:none;padding:0 6px}
+.amt svg{width:18px;height:18px}.amt .no{opacity:.2;filter:grayscale(1)}
+.when{flex:1 1 96px;max-width:100%;color:#2c3b3e;font-size:13.5px;padding:0 3px 0 6px}
+.none{border:2px dashed var(--line);border-radius:10px;padding:11px 10px;font-size:15px;line-height:1.25;color:var(--soft)}
+.fixed .x{display:none}
+#tell{margin-top:14px;padding-top:12px;border-top:2px solid var(--line)}
+#tell label{font-weight:800;font-size:18px;line-height:1.2}
+.say{display:flex;gap:8px;margin-top:5px}
+#words{flex:1;height:52px;border:3px solid var(--ink);border-radius:12px;padding:0 13px;font:400 21px "Patrick Hand","Comic Sans MS",cursive;background:#fff}
+#words::placeholder{color:#7c8b8e}
+#mic{flex:none;width:52px;height:52px;border-radius:12px;border:3px solid var(--ink);background:#fff;display:grid;place-items:center}
+#mic svg{width:24px;height:24px}#mic.on{background:var(--dont);color:#fff;border-color:var(--dont)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.two button,.big{min-height:50px;border:0;border-radius:12px;color:#fff;font-weight:800;font-size:18px;line-height:1.1;padding:4px 10px}
+#addDo{background:var(--do)}#addDont{background:var(--dont)}
+.two button:active,.big:active{transform:translateY(2px)}
+#hear{min-height:0;font-size:15px;line-height:1.3;margin-top:7px;color:var(--dont);font-weight:700}#hear:empty{display:none}#hear.ok{color:var(--soft)}
+#ideas{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+#ideas button{min-height:40px;border-radius:20px;padding:2px 13px;font:400 17px/1.05 "Patrick Hand","Comic Sans MS",cursive;border:2px solid;background:#fff;text-align:left}
+#ideas .d{color:var(--do);border-color:#9fd0b4}#ideas .n{color:var(--dont);border-color:#efb1ac}#ideas .m{border-style:dashed;color:var(--soft);border-color:#b6c1c3;font-family:inherit;font-size:15px}
+.go{position:sticky;bottom:0;margin:14px -14px 0;padding:10px 14px max(12px,env(safe-area-inset-bottom));background:linear-gradient(rgba(252,253,251,0),var(--board) 16px);display:grid;grid-template-columns:1.5fr 1fr;gap:8px;z-index:3}
+#practise{background:var(--mat);box-shadow:0 4px 0 var(--mat2);font-size:21px;min-height:56px}
+#watch{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink);font-size:16px;min-height:56px}
+.big:disabled{opacity:.45;cursor:default}
+.nudge{animation:nudge 1.5s ease-in-out infinite}@keyframes nudge{50%{box-shadow:0 4px 0 var(--mat2),0 0 0 8px rgba(31,92,188,.28)}}
+#wipe{display:block;margin:2px auto 14px;min-height:44px;border:0;background:none;color:var(--soft);text-decoration:underline;text-underline-offset:3px;font-size:15px}
+@media(min-width:980px){#board{border-width:12px 14px;height:100%;overflow-y:auto;padding:14px 18px 0;overscroll-behavior:contain}.go{margin-inline:-18px;padding-inline:18px}}
+@media(max-width:430px){.rule p{font-size:19px}.cols{gap:9px}.rule{padding-inline:8px}}
+</style>
+<section id="board" aria-label="The coach's whiteboard">
+  <div class="goal"><h2>Goal</h2><span id="goal">Park in the light</span><small id="need">30 of 60 to pass</small></div>
+  <div id="report" hidden role="status"><b id="rTop"></b><p id="rLine"></p><button id="clue">Give me a clue</button><button id="doit" hidden>Add it for me</button></div>
+  <div class="cols">
+    <div class="col do"><h2>Do<small>earns a biscuit</small></h2><ul id="dos"><li class="none">What should they get a biscuit for?</li></ul></div>
+    <div class="col dont"><h2>Don't<small>gets told off</small></h2><ul id="donts"><li class="none">What should they get told off for?</li></ul></div>
+  </div>
+  <form id="tell" autocomplete="off"><label for="words">Tell them something</label>
+    <div class="say"><input id="words" maxlength="140" enterkeyhint="done" placeholder="go up when you're near the wall"><button type="button" id="mic" aria-label="Say it out loud" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/></svg></button></div>
+    <div class="two"><button type="submit" id="addDo">Do this</button><button type="button" id="addDont">Don't do this</button></div>
+    <p id="hear" aria-live="polite"></p>
+  </form>
+  <div id="ideas" aria-label="Ideas to tap"></div>
+  <div class="go"><button class="big" id="practise">Practise</button><button class="big" id="watch">Watch them try</button></div>
+  <button id="wipe">Wipe their memory and start again</button>
+</section>
+</main>
+
+<style>
+dialog{border:0;border-radius:18px;padding:0;width:min(640px,calc(100vw - 24px));max-height:min(88svh,820px);background:var(--board);color:var(--ink);box-shadow:0 30px 80px -10px rgba(0,20,16,.7);overflow:hidden}
+dialog::backdrop{background:rgba(6,28,24,.62)}
+.in{padding:18px 18px 20px;max-height:min(88svh,820px);overflow-y:auto}
+.in>h2{font-size:27px;padding-right:44px}.in h3{font-size:19px;font-weight:800;margin-top:16px}
+.in>p{margin-top:5px;color:#33454a}
+.shut{position:absolute;right:8px;top:8px;width:46px;height:46px;border:0;border-radius:12px;background:none;font-size:28px;line-height:1;z-index:2}.shut::before{content:'';position:absolute;inset:3px;border-radius:12px;background:rgba(252,253,251,.9);z-index:-1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:9px;margin-top:9px}
+.tile{border:3px solid var(--line);border-radius:14px;background:#fff;min-height:58px;padding:7px 8px 8px;font-weight:700;font-size:15px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;text-align:center}
+.tile img{width:100%;max-width:118px;aspect-ratio:4/3;object-fit:contain;background:none}
+.tiles .pack{grid-column:1/-1;margin:8px 0 -2px}
+.tile[aria-pressed=true]{border-color:var(--mat);background:#e8f0fc}
+.lv{display:grid;gap:8px;margin-top:12px}
+.lv button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border:0;border-radius:13px;background:#eef2f0;padding:9px 13px 9px 9px;min-height:62px}
+.lv button:hover{background:#e2eae6}.lv button[aria-current=true]{background:#dbe7fa}
+.lv i{font-style:normal;font-weight:800;font-size:22px;width:44px;height:44px;border-radius:10px;background:var(--wood);color:#fff;display:grid;place-items:center;text-shadow:0 1px 0 #7d4c20}
+.lv b{display:block;font-size:18px;line-height:1.15}.lv span{font-size:14px;color:var(--soft);line-height:1.2;display:block}
+.lv em{font-style:normal;font-weight:800;font-size:15px;color:var(--do);white-space:nowrap}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:9px}
+.slots label,.pick label{font-weight:700;font-size:14px;color:var(--soft);display:block}
+.slots select,.pick select{width:100%;height:50px;border:3px solid var(--ink);border-radius:12px;background:#fff;padding:0 8px;font-weight:700;margin-top:3px;color:var(--ink)}
+.pick{margin-top:10px}.tick{display:flex;align-items:center;gap:10px;min-height:46px;margin-top:8px;font-weight:700}.tick input{width:24px;height:24px;accent-color:var(--mat)}
+.bar{display:flex;gap:9px;margin-top:16px;flex-wrap:wrap}#dBuild .bar,#dHelp .bar{position:sticky;bottom:-20px;margin:12px -18px -20px;padding:12px 18px 18px;background:linear-gradient(rgba(252,253,251,0),var(--board) 14px)}.pick p{font-size:15px;color:var(--soft);margin-top:4px}.bar .big{flex:1 1 150px}.blue{background:var(--mat);box-shadow:0 4px 0 var(--mat2)}.plain{background:#fff;color:var(--ink)!important;box-shadow:inset 0 0 0 3px var(--ink)}
+#won .in{text-align:center;background:linear-gradient(#fff3c4,#fcfdfb 58%)}
+#won .in>h2{font-size:44px;line-height:1;padding:0}#won b{font-size:62px;line-height:1.05;display:block;margin-top:10px;font-weight:800;color:var(--mat)}
+#wStars{margin:2px 0 8px}#wStars svg{width:44px;height:44px;margin:0 2px}.lv em svg{width:20px;height:20px}svg.on{fill:#f5b81f;stroke:#b98408;stroke-width:1.2}svg.off{fill:#e3e8e6;stroke:#c3ccca;stroke-width:1.2}
+#won p{font-size:18px;max-width:34ch;margin-inline:auto}
+.how{counter-reset:h;display:grid;gap:11px;margin-top:12px}.how li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-items:start;font-size:17px;line-height:1.3}.how svg{width:38px;height:38px}
+</style>
+<dialog id="dLevel" aria-label="Pick a level"><button class="shut" aria-label="Close">×</button><div class="in"><h2>Pick a lesson</h2><div class="lv" id="lvs"></div></div></dialog>
+<dialog id="dWild" aria-label="Go wild"><button class="shut" aria-label="Close">×</button><div class="in"><h2>Go wild</h2><p>Build your own course, set your own goal, and see if they can do it.</p>
+  <div class="slots" id="slots"></div>
+  <div class="pick"><label for="wGoal">The goal</label><select id="wGoal"></select><p id="wTip"></p></div>
+  <label class="tick"><input type="checkbox" id="wBack"> Start them facing the wrong way</label>
+  <div class="bar"><button class="big plain" id="wDice">Surprise me</button><button class="big blue" id="wGo">Play this one</button></div></div></dialog>
+<dialog id="dBuild" aria-label="Pick who does it"><button class="shut" aria-label="Close">×</button><div class="in"><h2>Who's having a go?</h2><div class="tiles" id="bodies"></div>
+  <h3>What's strapped on? <span id="pCount"></span></h3><p>Pick up to three, or none at all if you're feeling cruel.</p><div class="tiles" id="parts"></div>
+  <div class="bar"><button class="big plain" id="bDice">Surprise me</button><button class="big blue" id="bGo">Send them in</button></div></div></dialog>
+<dialog id="won" aria-label="Lesson passed"><div class="in"><h2>Passed!</h2><b id="wNum">0</b><div id="wStars" role="img"></div><p id="wText"></p><div class="bar"><button class="big plain" id="wStay">Stay here</button><button class="big blue" id="wNext">Next lesson</button></div></div></dialog>
+<dialog id="dHelp" aria-label="How to play"><button class="shut" aria-label="Close">×</button><div class="in"><h2>How to play</h2><ul class="how" id="how"></ul><div class="bar"><button class="big plain" id="bRobots">Robot testers</button><button class="big blue" id="hOk">Right, let's go</button></div></div></dialog>
+<dialog id="dRobots" aria-label="Robot testers"><button class="shut" aria-label="Close">×</button><div class="in"><h2>Robot testers</h2><p>Robots play the game by themselves on this computer: random lessons, random characters, random things written on the board. Leave this open and go and do something else. Closing it stops them.</p>
+<div class="rs"><div><b id="rN">0</b><span>games played</span></div><div><b id="rPass">–</b><span>passed</span></div><div><b id="rFirst">–</b><span>passed first go</span></div><div><b id="rStuck">–</b><span>never passed</span></div><div><b id="rBroke">0</b><span>things broke</span></div></div>
+<p id="rSay" class="rsay" role="status"></p><p id="rRate" class="rrate"></p><div id="rTables"></div><textarea id="rText" hidden readonly rows="6" aria-label="Results to copy"></textarea>
+<div class="bar"><button class="big blue" id="rGo">Start the robots</button><button class="big plain" id="rCopy">Copy results</button><button class="big plain" id="rClear">Clear the scores</button></div></div></dialog>
+
+<script src="lib/three.min.js"></script>
+<script src="engine.js"></script>
+<script src="words.js"></script>
+<script src="report.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+<script src="bot.js"></script>
+<script src="robots.js"></script>
+</body>
+</html>
