@@ -1,0 +1,26 @@
+const W=require('../site/words.js');
+// what someone might type, which box they typed it in, and what it should mean
+const T=[
+['go to the light','do','do closer any'],['get to the lite','do','do closer any'],['drive towards the light','do','do closer any'],['go forward','do','do closer any'],['keep going forwards','do','do closer any'],
+['go backwards','dont','dont away any'],['dont go backwards','do','dont away any'],['move away from the light','dont','dont away any'],['turn around','dont','dont away any'],['stop going back','do','dont away any'],
+['fall off','dont','dont fall any'],['stop falling off','do','dont fall any'],['fall off the edge','dont','dont fall any'],['dont fal of','do','dont fall any'],['die','dont','dont fall any'],['drive off the edge','dont','dont fall any'],['never ever fall off','dont','dont fall any 3'],
+['stop when you get to the light','do','do still nearlight'],['stop at the light','do','do still nearlight'],['park in the light','do','do still nearlight'],['stay in the light','do','do still nearlight'],['stop when you get there','do','do still nearlight'],['wait in the light','do','do still nearlight'],['slow down near the light','do','dont fast nearlight'],
+['get in the light','do','do inlight any'],['touch the light','do','do inlight any'],
+['hit the wall','dont','dont crash any'],['dont touch the walls','do','dont crash any'],['crash','dont','dont crash any'],['smash into the wall','do','do crash any'],['avoid the wall','do','dont crash any'],['bump into stuff','dont','dont crash any'],['ram the wall as hard as you can','do','do crash any 3'],
+['go over the wall','do','do high nearwall'],['jump over the wall','do','do high nearwall'],['go up when youre near the wall','do','do high nearwall'],['fly over it','do','do high nearwall'],['go higher near the wall','do','do high nearwall'],
+['go too high','dont','dont high highup'],['dont go too high','do','dont high highup'],['go into space','dont','dont high highup'],['fly off into space','dont','dont high highup'],
+['go higher','do','do high any'],['go up','do','do high any'],['stay low','do','dont high any'],['go up a bit','do','do high any 1'],
+['hang about','dont','dont still any'],['stand still','dont','dont still any'],['just sit there','dont','dont still any'],['be lazy','dont','dont still any'],['do nothing','dont','dont still any'],['get stuck','dont','dont still any'],
+['stay on this side','dont','dont before any'],['hang about on this side','dont','dont before any'],['get past the wall','do','do past any'],['get to the other side','do','do past any'],['get across the gap','do','do past any'],
+['go through the hole','do','do opening any'],['go round the wall','do','do round any'],['use the bridge','do','do round any'],['go up the stairs','do','do round any'],['find the gap','do','do round any'],['take the stairs','do','do round any'],['go around the side','do','do round any'],['fly through the letterbox','do','do opening any'],['go through the doorway','do','do opening any'],
+['do a backflip','do','do flip any'],['do loads of flips','do','do flip any 3'],['flip in the air','do','do flip inair'],['do kickflips','do','do flip any'],['spin round','do','do twirl any'],['spin like a ballerina','do','do twirl any'],
+['stay upright','do','do upright any'],['fall over','dont','dont toppled any'],['end up on your back','dont','dont toppled any'],['land nicely','do','do land any'],['land softly on the other side','do','do land after'],['stay on the ground','do','do ground any'],['the floor is lava','do','dont ground any'],['fly','do','do air any'],['fly like a bird','do','do air any'],['stay in the air','do','do air any'],
+['go fast','do','do fast any'],['hurry up','do','do fast any'],['go as fast as you can','do','do fast any 3'],['go slow','do','dont fast any'],['take ages','dont','dont time any'],['waste time','dont','dont time any'],['go near the edge','dont','dont edge any'],['stay away from the edge','dont','dont edge any'],
+['use your rockets','do','do parts any'],['waste fuel','dont','dont parts any'],['look at the light','do','do face any'],['bounce','do','do jump any'],['jump like a frog','do','do jump any'],['go sideways','do','do side any'],
+['gooooo to the lihgt','do','do closer any'],['dnt hit teh wal','do','dont crash any'],['stpo fallling of the egde','do','dont fall any'],['jmup over teh wall','do','do high nearwall'],['bakflip','do','do flip any'],
+['go to the light but dont touch the wall','do','do closer any + dont crash any'],['go to the light and stop when you get there','do','do closer any + do still nearlight'],['jump over the wall, then land on the other side','do','do high nearwall + do land after'],['go to the light, dont fall off and dont go backwards','do','do closer any + dont fall any + dont away any'],
+['make me a cup of tea','do',''],['banana','do',''],['be nice','do',''],
+];
+let bad=0;for(const [t,c,e] of T){const r=W.read(t,c).rules.map((q,i)=>`${q.side} ${q.what} ${q.when}`+(/ \d$/.test(e)?' '+q.amt:'')).join(' + ');if(r!==e){bad++;console.log(`x "${t}" [${c}]\n     got  ${r||'(nothing)'}\n     want ${e||'(nothing)'}`);}}
+console.log(T.length-bad+' of '+T.length+' understood');
+module.exports=T;
